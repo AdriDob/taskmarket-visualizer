@@ -17,3 +17,7 @@ Now generate the og:image with PIL using the brand fonts:
 `gh` is authenticated. To keep deploys simplest, I'll serve the site from the repo root on `main` (GitHub Pages `/` source) rather than juggling a gh-pages branch — moving `public/*` up:
 
 Reviewing my code, I spotted a bug in `seriesDelta` — it indexes the wrong level so the weather callout would always show "not enough history". Fixing:
+
+Pages enabled at `https://adridob.github.io/taskmarket-visualizer/`. Writing notes.txt while the build runs:
+
+Critical catch — I referenced the brand fonts but never declared `@font-face`. Adding:
