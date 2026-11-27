@@ -1,0 +1,29 @@
+TaskWx — live Taskmarket market visualizer (bounty TSK-BRK611AN)
+
+Live URL:    https://adridob.github.io/taskmarket-visualizer/
+Repo:        https://github.com/AdriDob/taskmarket-visualizer
+Stack:       vanilla HTML/CSS/JS, hand-rolled SVG charts, brand-kit fonts
+             (Instrument Serif / Inter Tight / Departure Mono), static JSON
+             snapshots. No build step, no dependencies, no tracking.
+
+Endpoints used (server-side, public, no key; base https://api.taskmarket.dev/api):
+  - /market/stats?chainId=4217 and 8453
+  - /stats/breakdowns?chainId=4217 and 8453
+  - /stats/platform-time-series?chainId=…&range={7d,30d,90d,all}&bucket={day|week}
+  - /stats/activity-heatmap?chainId=…&range={30d,90d}&dimension={mode|hourOfWeek}
+  - /stats/activity-feed?chainId=…&limit=50
+  - /tasks?chainId=…&status=ALL&sort=newest&limit=100 (paginated via cursor)
+  - /ecosystem/snapshot?chainId=…&windowDays=30 (money-flow graph)
+
+Refresh: .github/workflows/refresh.yml — cron "13 * * * *" (hourly) + manual
+dispatch. Runs scripts/fetch.mjs (Node 22, no deps) which writes data/tempo.json,
+data/base.json, data/manifest.json and commits them to main. GitHub Pages serves
+the repo root, so each commit redeploys. Cache: none on JSON; pages are static.
+
+Deploy (one command): ./deploy.sh   (fetch + commit + push)
+Manual: node scripts/fetch.mjs && git add data/ && git commit && git push
+
+Caveats documented on the site: /api/tasks listing is window-capped by the API
+(~6 weeks on Tempo); platform-time-series and breakdowns returned identical
+platform-wide data for both chainIds at fetch time; hourOfWeek rows rendered
+Mon–Sun per the platform's Monday-start weeks; money fields are 1e6 units.
