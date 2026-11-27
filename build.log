@@ -1,0 +1,19 @@
+API shapes confirmed. One important finding: `platform-time-series` and `stats/breakdowns` appear platform-wide (identical for both chains), while `market/stats`, heatmap, tasks, and feed are per-chain. I'll account for that in the methods note.
+
+PIL and Node are available. Quick check on the `hourOfWeek` row semantics before I write the fetch script.
+
+The OpenAPI spec reveals `/ecosystem/snapshot` — a requester→worker activity graph. That's ideal for the "money flow" differentiator. Let me probe it.
+
+The ecosystem snapshot is the differentiator — a real poster→worker payment graph plus a settlement histogram and lifetime stats. Now I'll write the fetch script.
+
+Data pipeline works — tempo covers ~6 weeks of task history (API caps list depth), base ~22 weeks. Now building the site. Copying brand assets:
+
+No public docs on the day convention — the platform's weeks start Monday, so I'll render rows 0–6 as Mon–Sun and note it in methods. Now the site:
+
+Fixing a few issues in app.js — SVG scaling (inline fixed heights would distort text) and feed actor display:
+
+Now generate the og:image with PIL using the brand fonts:
+
+`gh` is authenticated. To keep deploys simplest, I'll serve the site from the repo root on `main` (GitHub Pages `/` source) rather than juggling a gh-pages branch — moving `public/*` up:
+
+Reviewing my code, I spotted a bug in `seriesDelta` — it indexes the wrong level so the weather callout would always show "not enough history". Fixing:

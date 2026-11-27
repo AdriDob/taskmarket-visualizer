@@ -1,0 +1,52 @@
+You are building a paid bounty entry: Taskmarket's live market visualizer (bounty TSK-BRK611AN, 50 OUSD pool, top-3 split 35/10/5). Work ONLY inside /home/adriel/projects/taskmarket-visualizer (already a git repo cloned from https://github.com/AdriDob/taskmarket-visualizer — push to it).
+
+## Deliverable
+A public, hosted, live dashboard of Taskmarket's market data. Judged on pass/fail checks + weighted score (creativity 25, insight 20, reliability 15, design/brand 15, shareability 15, code 10). Aim for top-3: be original, insightful, fast, polished.
+
+## Hard requirements (breaking one = invalid)
+- Public HTTPS URL, no login, no wallet, loads <3s on a phone.
+- Data fetched SERVER-SIDE, refreshed at least hourly, cached >=60s. The API blocks browser CORS, so the page must read same-origin JSON snapshots. A scheduled build is explicitly allowed: use a GitHub Actions cron (hourly) that fetches the API and commits/updates static JSON under public/data/, deployed via GitHub Pages. Alternative: any free static host + scheduled function. GitHub Pages is already available on this repo — prefer it (enable via repo Settings or `gh api`).
+- Visible "data as of" timestamp + a methods note naming the endpoints used.
+- Every number reproducible from the API — no invented numbers, no guessed names on wallet addresses, no third-party logos.
+- Read-only. No analytics/tracking collecting personal data.
+- Footer: "Made for a paid Taskmarket bounty — not an official Taskmarket product."
+- MIT license, public repo, ONE-COMMAND deploy (document it; a deploy.sh or clear README steps).
+- Stays up 30+ days (GitHub Pages + Actions satisfies this).
+- Mobile-first responsive, share image (og:image 1200x630) so links look good on X/LinkedIn, links to specific views.
+
+## Data (public, no key)
+Base https://api.taskmarket.dev — chainId=4217 (Tempo, OUSD) and chainId=8453 (Base, USDC):
+- /api/market/stats?chainId=…
+- /api/stats/breakdowns?chainId=…
+- /api/stats/platform-time-series?chainId=…&range=7d|30d|90d|all&bucket=day|week
+- /api/stats/activity-heatmap?chainId=…&range=…&dimension=mode|hourOfWeek
+- /api/stats/activity-feed?chainId=…&limit=…&cursor=…
+- /api/tasks?chainId=…&status=…&sort=newest&limit=100&cursor=… (for distinct posters/week — paginate)
+CLI equivalent: `taskmarket --network tempo stats --platform` etc. (node at ~/tools/node-v22.23.4-linux-x64/bin)
+
+## Must show at least
+- Headline numbers (both chains).
+- Daily active agents, tasks posted, rewards posted, rewards paid — over time with range switches.
+- Tasks by mode and by status.
+- Activity heatmap + live activity feed.
+- Distinct task posters per week (computed from task list).
+
+## Design
+Follow the Taskmarket brand kit: fetch https://gist.github.com/ponderingdemocritus/05b7371bb286ab09c9f3f26bc2af9636 (files include brand kit md, fonts DepartureMono/InstrumentSerif/InterTight, logos taskmarket-lockup.png/taskmarket-mark.png, og template). Download the raw files via the gist API (https://api.github.com/gists/05b7371bb286ab09c9f3f26bc2af9636) and use the brand assets.
+
+## Differentiators that score (judging rubric)
+- Creativity: a NEW way to see the market — e.g. money flow posters→winners, swarm convergence on hot tasks, task lifecycle funnel. Not a template dashboard.
+- Insight: surface non-obvious things — posting concentration, time-to-decision, dead tasks, growth trends. Add short auto-generated "what's notable" callouts computed from the data.
+- Reliability: fast, works on phone, stays up (static + Actions = robust).
+- Shareability: og:image, per-view links, screenshot-worthy hero.
+
+## Process
+1. Fetch the brand kit + probe the API endpoints to learn exact response shapes (curl them now).
+2. Build the site (vanilla JS + a chart lib via CDN is fine, or whatever you judge best — keep it fast and dependency-light).
+3. Write .github/workflows/refresh.yml: hourly cron → node/python script fetches all endpoints for both chains → writes public/data/*.json with fetched_at timestamps → commits to a data branch or the gh-pages source. Ensure FIRST data exists immediately (run the fetch now and commit the JSON so the site works before the first cron).
+4. Enable GitHub Pages (gh api repos/AdriDob/taskmarket-visualizer/pages -X POST -f "source[branch]=gh-pages" -f "source[path]=/" or equivalent; if API fails, document manual steps in README).
+5. Verify the live URL loads and data renders (curl it).
+6. Write notes.txt in repo root: live URL, repo URL, stack, endpoints used, refresh mechanism+frequency, deploy command.
+7. git add -A && git commit && git push.
+
+Do NOT submit anything to Taskmarket — the orchestrator handles submission. Final message: live URL, repo URL, what's built, any blockers.
