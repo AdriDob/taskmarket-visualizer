@@ -1,19 +1,19 @@
 {
-  "fetchedAt": "2026-12-23T16:30:13.685Z",
+  "fetchedAt": "2026-12-23T21:54:03.788Z",
   "api": "https://api.taskmarket.dev",
   "chains": {
     "tempo": {
       "chainId": 4217,
       "name": "Tempo",
       "currency": "OUSD",
-      "fetchedAt": "2026-12-23T16:30:35.971Z",
+      "fetchedAt": "2026-12-23T21:54:10.412Z",
       "file": "tempo.json"
     },
     "base": {
       "chainId": 8453,
       "name": "Base",
       "currency": "USDC",
-      "fetchedAt": "2026-12-23T16:30:40.273Z",
+      "fetchedAt": "2026-12-23T21:54:11.594Z",
       "file": "base.json"
     }
   }
